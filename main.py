@@ -17,26 +17,59 @@ st.set_page_config(
 )
 
 # --- Sidebar ---
-st.sidebar.title("🔐 QEVC Demo")
-st.sidebar.markdown("Quantum Enhanced Visual Cryptography")
-st.sidebar.divider()
+st.sidebar.title("\U0001f510 QEVC Demo")
+st.sidebar.caption("Quantum Enhanced Visual Cryptography")
 
-page = st.sidebar.radio(
-    "Navigate",
-    [
-        "🏠 Home",
-        "🔑 XOR Share Generation",
-        "🧩 Naor-Shamir Share Generation",
-        "🌀 Bell-Pair Entangled VC",
-        "🔗 Entanglement Correlation Analysis",
-        "💣 Brute Force Attack",
-        "🔁 Replay Attack",
-        "📊 Statistical Analysis",
-    ]
-)
+home_page = '🏠 Home'
+navigation_sections = {
+    'Share Generation': [
+        '🔑 XOR Share Generation',
+        '🧩 Naor-Shamir Share Generation',
+        '🌀 Bell-Pair Entangled VC',
+    ],
+    'Attacks': [
+        '💣 Brute Force Attack',
+        '🔁 Replay Attack',
+    ],
+    'Analysis': [
+        '🔗 Entanglement Correlation Analysis',
+        '📊 Statistical Analysis',
+        '🖼️ Pixel Intensity Histogram',
+    ],
+}
 
-st.sidebar.divider()
-st.sidebar.caption("Built with Qiskit · Streamlit · NumPy · Pillow")
+if "active_page" not in st.session_state:
+    st.session_state["active_page"] = home_page
+
+navigation_groups = {"Home": [home_page], **navigation_sections}
+
+
+def select_page(group_key):
+    selected = st.session_state[group_key]
+    if selected is not None:
+        st.session_state["active_page"] = selected
+        for group in navigation_groups:
+            other_key = f"navigation_{group}"
+            if other_key != group_key:
+                st.session_state[other_key] = None
+
+
+for section, pages in navigation_groups.items():
+    group_key = f"navigation_{section}"
+    if group_key not in st.session_state:
+        active = st.session_state["active_page"]
+        st.session_state[group_key] = active if active in pages else None
+    st.sidebar.radio(
+        section,
+        pages,
+        index=None,
+        key=group_key,
+        label_visibility="collapsed" if section == "Home" else "visible",
+        on_change=select_page,
+        args=(group_key,),
+    )
+
+page = st.session_state["active_page"]
 
 # --- Pages ---
 
@@ -68,6 +101,8 @@ if page == "🏠 Home":
       correlation a shared-seed PRNG gets, without that seed being a single
       point of failure.
     - **Statistical Analysis** -- Compare entropy and uniformity of PRNG vs QRNG shares.
+    - **Pixel Intensity Histogram** -- Visualize grayscale intensity or RGB channel
+      distributions for an uploaded image.
 
     ---
 
@@ -75,6 +110,7 @@ if page == "🏠 Home":
     1. Go to **XOR**, **Naor-Shamir**, or **Bell-Pair** Share Generation to generate shares.
     2. Use the **Attack** pages to demonstrate security properties.
     3. Use **Entanglement Correlation Analysis** and **Statistical Analysis** to compare randomness quality.
+    4. Use **Pixel Intensity Histogram** to explore an image's intensity distribution.
     """)
 
 elif page == "🔑 XOR Share Generation":
@@ -103,4 +139,8 @@ elif page == "🔁 Replay Attack":
 
 elif page == "📊 Statistical Analysis":
     from app_pages.stats_page import render
+    render()
+
+elif page == "🖼️ Pixel Intensity Histogram":
+    from app_pages.histogram_page import render
     render()
